@@ -70,7 +70,7 @@ void P4S_Scene::init()
 
     m_springSystem->addParticle(m_springP1);
     m_springSystem->addParticle(m_springP2);
-    m_springSystem->addForceGenerator(m_gravity);
+    //m_springSystem->addForceGenerator(m_gravity);
     m_springSystem->addForceGenerator(m_spring);
 
     // ACTIVIDAD 2 - GOMA ELASTICA
@@ -103,7 +103,7 @@ void P4S_Scene::init()
 
     m_bungeeSystem->addParticle(m_bungeeP1);
     m_bungeeSystem->addParticle(m_bungeeP2);
-    m_bungeeSystem->addForceGenerator(m_gravity);
+    //m_bungeeSystem->addForceGenerator(m_gravity);
     m_bungeeSystem->addForceGenerator(m_bungee);
 
     // ACTIVIDAD 3 - FLOTACION
