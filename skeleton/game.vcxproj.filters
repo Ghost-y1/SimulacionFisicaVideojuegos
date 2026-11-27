@@ -26,6 +26,12 @@
     <ClCompile Include="VortexGenerator.cpp" />
     <ClCompile Include="Projectile.cpp" />
     <ClCompile Include="ParticleSystem.cpp" />
+    <ClCompile Include="AnchoredSpringGenerator.cpp" />
+    <ClCompile Include="TemporaryForceGenerator.cpp" />
+    <ClCompile Include="SpringGenerator.cpp" />
+    <ClCompile Include="BungeeGenerator.cpp" />
+    <ClCompile Include="BuoyancyGenerator.cpp" />
+    <ClCompile Include="P4S_Scene.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -55,6 +61,12 @@
     <ClInclude Include="VortexGenerator.h" />
     <ClInclude Include="Projectile.h" />
     <ClInclude Include="ParticleSystem.h" />
+    <ClInclude Include="AnchoredSpringGenerator.h" />
+    <ClInclude Include="TemporaryForceGenerator.h" />
+    <ClInclude Include="SpringGenerator.h" />
+    <ClInclude Include="BungeeGenerator.h" />
+    <ClInclude Include="BuoyancyGenerator.h" />
+    <ClInclude Include="P4S_Scene.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Render">

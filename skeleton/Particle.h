@@ -3,6 +3,12 @@
 #include "Vector3D.h"
 #include "RenderUtils.hpp"
 
+enum class ParticleShape
+{
+    Sphere,
+    Box
+};
+
 class ForceGenerator;
 
 class Particle
@@ -17,7 +23,8 @@ public:
         Vector4 color = Vector4(1.0f, 0.0f, 0.0f, 1.0f),
         float damping = 1.0f,
         float life = 5.0f,
-        bool render = true
+        bool render = true,
+        ParticleShape shape = ParticleShape::Sphere
     );
 
     virtual ~Particle();
@@ -54,6 +61,7 @@ private:
     float m_age;
     float m_life;
 
+    ParticleShape m_shape;
     physx::PxTransform m_pose;
     RenderItem* m_renderItem = nullptr;
 };

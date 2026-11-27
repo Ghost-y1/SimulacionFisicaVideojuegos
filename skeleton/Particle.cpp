@@ -3,40 +3,23 @@
 
 #include <cmath>
 
-Particle::Particle(
-    Vector3D position,
-    Vector3D velocity,
-    Vector3D acceleration,
-    float size,
-    float mass,
-    Vector4 color,
-    float damping,
-    float life,
-    bool render
-)
-    : m_position(position),
-    m_velocity(velocity),
-    m_acceleration(acceleration),
-    m_forceAccum(0.0f, 0.0f, 0.0f),
-    m_color(color),
-    m_size(size),
-    m_mass(mass),
-    m_damping(damping),
-    m_age(0.0f),
-    m_life(life)
+Particle::Particle(Vector3D position, Vector3D velocity, Vector3D acceleration,
+    float size, float mass, Vector4 color, float damping, float life,
+    bool render, ParticleShape shape)
+    : m_position(position), m_velocity(velocity), m_acceleration(acceleration),
+    m_forceAccum(0.0f, 0.0f, 0.0f), m_color(color), m_size(size),
+    m_mass(mass), m_damping(damping), m_age(0.0f), m_life(life), m_shape(shape)
 {
     m_pose = physx::PxTransform(m_position.toPxVec3());
 
     if (render)
     {
-        m_renderItem = new RenderItem(
-            CreateShape(physx::PxSphereGeometry(m_size)),
-            &m_pose,
-            m_color
-        );
+        if (m_shape == ParticleShape::Box)
+            m_renderItem = new RenderItem(CreateShape(physx::PxBoxGeometry(m_size, m_size, m_size)), &m_pose, m_color);
+        else
+            m_renderItem = new RenderItem(CreateShape(physx::PxSphereGeometry(m_size)), &m_pose, m_color);
     }
 }
-
 Particle::~Particle()
 {
     if (m_renderItem)
@@ -83,19 +66,8 @@ void Particle::applyForceGenerator(ForceGenerator* generator, float dt)
 
 Particle* Particle::clone(Vector3D position, Vector3D velocity) const
 {
-    return new Particle(
-        position,
-        velocity,
-        m_acceleration,
-        m_size,
-        m_mass,
-        m_color,
-        m_damping,
-        m_life,
-        true
-    );
+    return new Particle(position, velocity, m_acceleration, m_size, m_mass, m_color, m_damping, m_life, true, m_shape);
 }
-
 bool Particle::isAlive() const
 {
     return m_age < m_life;
