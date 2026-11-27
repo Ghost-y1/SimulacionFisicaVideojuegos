@@ -194,14 +194,14 @@ void P4S_Scene::keyPress(
     }
 
     if (key == 'n' || key == 'N') {
-        m_liquidDensity += 100.0f;
+        m_liquidDensity += 50.0f;
         m_buoyancy->setLiquidDensity(m_liquidDensity);
-        std::cout << "DENSIDAD = " << m_liquidDensity << std::endl;
+        std::cout << "DENSIDAD piscina = " << m_liquidDensity << std::endl;
     }
     if (key == 'm' || key == 'M') {
-        m_liquidDensity -= 100.0f;
+        m_liquidDensity -= 50.0f;
         m_buoyancy->setLiquidDensity(m_liquidDensity);
-        std::cout << "DENSIDAD = " << m_liquidDensity << std::endl;
+        std::cout << "DENSIDAD piscina = " << m_liquidDensity << std::endl;
     }
 }
 
