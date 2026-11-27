@@ -123,12 +123,12 @@ void P4S_Scene::init()
         Vector3D(10.0f, 2.0f, 0.0f),
         Vector3D(),
         Vector3D(),
-        0.5f, 100.0f,
+        0.5f, 500.0f,
         Vector4(1.0f, 0.0f, 1.0f, 1.0f),
         0.995f, 1000.0f, true, ParticleShape::Box
     );
 
-    m_buoyancy = new BuoyancyGenerator(waterHeight, 1.0f, 1.0f, 1000.0f);
+    m_buoyancy = new BuoyancyGenerator(waterHeight, 1.0f, 1.0f, m_liquidDensity);
 
     m_buoyancySystem->addParticle(m_floatParticle);
     m_buoyancySystem->addForceGenerator(m_gravity);
@@ -138,6 +138,9 @@ void P4S_Scene::init()
     std::cout << "P = empujar particula del muelle" << std::endl;
     std::cout << "+ = aumentar k" << std::endl;
     std::cout << "- = reducir k" << std::endl;
+
+    std::cout << "n = aumentar densidad liquido" << std::endl;
+    std::cout << "m = reducir densidad liquido" << std::endl;
 }
 
 void P4S_Scene::update(double dt)
@@ -188,6 +191,17 @@ void P4S_Scene::keyPress(
         m_spring->setK(m_springK);
 
         std::cout << "k = " << m_springK << std::endl;
+    }
+
+    if (key == 'n' || key == 'N') {
+        m_liquidDensity += 100.0f;
+        m_buoyancy->setLiquidDensity(m_liquidDensity);
+        std::cout << "DENSIDAD = " << m_liquidDensity << std::endl;
+    }
+    if (key == 'm' || key == 'M') {
+        m_liquidDensity -= 100.0f;
+        m_buoyancy->setLiquidDensity(m_liquidDensity);
+        std::cout << "DENSIDAD = " << m_liquidDensity << std::endl;
     }
 }
 

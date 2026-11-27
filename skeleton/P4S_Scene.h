@@ -53,4 +53,5 @@ private:
     RenderItem* m_waterRender = nullptr;
 
     float m_springK = 30.0f;
+    float m_liquidDensity = 1000.0f;
 };

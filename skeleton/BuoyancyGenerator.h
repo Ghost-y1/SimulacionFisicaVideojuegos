@@ -10,7 +10,7 @@ public:
     Vector3D calculateForce(const Particle& particle, float dt) override;
 
     void setVolume(float volume);
-
+    void setLiquidDensity(float volume);
 private:
     float m_waterHeight;
     float m_objectHeight;

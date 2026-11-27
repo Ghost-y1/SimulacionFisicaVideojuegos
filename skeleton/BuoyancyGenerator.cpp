@@ -27,3 +27,8 @@ void BuoyancyGenerator::setVolume(float volume)
 {
     m_volume = volume;
 }
+
+void BuoyancyGenerator::setLiquidDensity(float density) {
+    m_liquidDensity = density;
+
+}
