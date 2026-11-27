@@ -120,11 +120,11 @@ void P4S_Scene::init()
     );
 
     m_floatParticle = new Particle(
-        Vector3D(10.0f, 3.0f, 0.0f),
+        Vector3D(10.0f, 2.0f, 0.0f),
         Vector3D(),
         Vector3D(),
-        0.5f, 500.0f,
-        Vector4(0.0f, 1.0f, 1.0f, 1.0f),
+        0.5f, 100.0f,
+        Vector4(1.0f, 0.0f, 1.0f, 1.0f),
         0.995f, 1000.0f, true, ParticleShape::Box
     );
 

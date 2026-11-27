@@ -15,5 +15,6 @@ private:
     float m_waterHeight;
     float m_objectHeight;
     float m_volume;
-    float m_liquidDensity;
+
+    float m_liquidDensity;     // kg/m^3
 };
