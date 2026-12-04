@@ -268,6 +268,7 @@
     <ClCompile Include="EmisorParticula.cpp" />
     <ClCompile Include="ExplosionGenerator.cpp" />
     <ClCompile Include="GravityGenerator.cpp" />
+    <ClCompile Include="LiquidDragGenerator.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="P0S_Scene.cpp" />
     <ClCompile Include="P1S_Scene.cpp" />
@@ -300,6 +301,7 @@
     <ClInclude Include="ExplosionGenerator.h" />
     <ClInclude Include="ForceGenerator.h" />
     <ClInclude Include="GravityGenerator.h" />
+    <ClInclude Include="LiquidDragGenerator.h" />
     <ClInclude Include="P0S_Scene.h" />
     <ClInclude Include="P1S_Scene.h" />
     <ClInclude Include="P2S_Scene.h" />

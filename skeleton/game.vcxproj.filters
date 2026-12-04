@@ -32,6 +32,7 @@
     <ClCompile Include="BungeeGenerator.cpp" />
     <ClCompile Include="BuoyancyGenerator.cpp" />
     <ClCompile Include="P4S_Scene.cpp" />
+    <ClCompile Include="LiquidDragGenerator.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -67,6 +68,7 @@
     <ClInclude Include="BungeeGenerator.h" />
     <ClInclude Include="BuoyancyGenerator.h" />
     <ClInclude Include="P4S_Scene.h" />
+    <ClInclude Include="LiquidDragGenerator.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Render">
