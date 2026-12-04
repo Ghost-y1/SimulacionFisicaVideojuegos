@@ -28,6 +28,9 @@
 #include "P3S_Scene.h"
 #include "P4S_Scene.h"
 
+#include "Practica5/EscenaSolidosRigidos.h"
+#include "Practica5/EjerciciosCuaterniones.h"
+
 #include <foundation/PxSimpleTypes.h>
 #include <PxPhysicsVersion.h> // <- Macros for PhysX version checking
 
@@ -58,6 +61,8 @@ ContactReportCallback gContactReportCallback;
 double gPhysicsTimeAccumulator = 0.0;
 const double gFixedTimestep = 1.0 / 60.0;
 
+EscenaSolidosRigidos gEscenaP5;
+EjerciciosCuaterniones gEjerciciosP5;
 
 void initPhysics(bool interactive)
 {
@@ -101,6 +106,10 @@ void initPhysics(bool interactive)
 	sceneDesc.filterShader = contactReportFilterShader;
 	sceneDesc.simulationEventCallback = &gContactReportCallback;
 	gScene = gPhysics->createScene(sceneDesc);
+
+	gEscenaP5.init(gPhysics, gScene);
+	gEjerciciosP5.init(gPhysics, gScene);
+
 	// Registrar las prácticas/escenas del curso
 	SceneManager::instance().registerScene<EmptyScene>("EscenaVacia");
 	SceneManager::instance().registerScene<P0S_Scene>("Escena0");
@@ -108,6 +117,7 @@ void initPhysics(bool interactive)
 	SceneManager::instance().registerScene<P2S_Scene>("Escena2");
 	SceneManager::instance().registerScene<P3S_Scene>("Escena3");
 	SceneManager::instance().registerScene<P4S_Scene>("Escena4");
+	
 	// Cargar la escena inicial
 	SceneManager::instance().changeScene("EscenaVacia");
 	
@@ -129,6 +139,8 @@ void stepPhysics(bool interactive, double t)
 	// This loop allows for multiple physics steps if the accumulated time exceeds the fixed timestep
 	while (gPhysicsTimeAccumulator >= gFixedTimestep)
 	{
+		gEscenaP5.update(static_cast<float>(gFixedTimestep));
+
 		// simulate() arranca la simulación de forma asíncrona en el hilo de físicas
 		gScene->simulate(static_cast<PxReal>(gFixedTimestep));
 
@@ -147,6 +159,9 @@ void cleanupPhysics(bool interactive)
 {
 	PX_UNUSED(interactive);
 	 
+	gEscenaP5.cleanup();
+	gEjerciciosP5.cleanup();
+
 	// Clean scene and dispatcher first to avoid memory leaks
 	if (gScene) {
 		gScene->release();
@@ -191,6 +206,9 @@ void cleanupPhysics(bool interactive)
 void keyPress(unsigned char key, const PxTransform& camera)
 {
 	PX_UNUSED(camera);
+
+	gEscenaP5.keyPress(key);
+	gEjerciciosP5.keyPress(key);
 
 	SceneManager::instance().keyPress(key, camera);
 }
