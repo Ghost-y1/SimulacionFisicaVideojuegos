@@ -47,7 +47,7 @@ void EscenaSolidosRigidos::keyPress(unsigned char key)
 
 	case '1':
 		if (!_activa) break;
-			//_sistema->activarGravedad(true);
+			_sistema->activarGravedad(true);
 		break;
 
 
