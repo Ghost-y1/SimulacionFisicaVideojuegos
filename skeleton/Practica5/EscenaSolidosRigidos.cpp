@@ -1,4 +1,5 @@
 #include <ctype.h>
+#include <iostream>
 #include "EscenaSolidosRigidos.h"
 
 EscenaSolidosRigidos::EscenaSolidosRigidos()
@@ -40,85 +41,102 @@ void EscenaSolidosRigidos::cleanup()
 
 void EscenaSolidosRigidos::keyPress(unsigned char key)
 {
-	switch (toupper(key)) {
-	case 'Y':
+	int tecla = toupper(key);
+	if (tecla == 'Y') {
 		_activa = !_activa;
+		if (_activa) {
+			std::cout << "1 gravedad, 2 caja, 3 suelo, 4 emisor, 5/6 densidad, F viento, T torbellino\n";
+			std::cout << "7 caja PhysX, 9 caja manual, R cambiar eje, 8 aplicar par, 0 reiniciar\n";
+			return;
+		}
+	}
+	if (!_activa && tecla != 'Y') return;
+
+	switch (tecla) {
+	case 'Y':
+	case '0':
+		cleanup();
+		_sistema = new SistemaSolidoRigido(_physics, _scene);
+		_generando = false;
+		_eje = 1;
 		break;
 
+	// Actividad 1 - Fuerzas
 	case '1':
-		if (!_activa) break;
-			_sistema->activarGravedad(true);
+		_sistema->activarGravedad(true);
+		std::cout << "Gravedad activa para las nuevas cajas\n";
 		break;
-
 
 	case '2':
-		if (!_activa) break;
-		_sistema->agregar(SistemaSolidoRigido::crearCajaDinamica(_physics, _scene, PxTransform(Vector3(0.0f, 20.0f, 0.0f)), Vector3(1.0f, 1.0f, 1.0f), 1.0f, Vector4(0.9f, 0.2f, 0.2f, 1.0f), 8.0f));
+	case 'F':
+	case 'T':
+	{
+		// El emisor usa la ultima fuerza seleccionada
+		_sistema->activarViento(tecla == 'F');
+		_sistema->activarTorbellino(tecla == 'T');
+
+		Vector3 pos(0.0f, 20.0f, 0.0f);
+		Vector4 color(0.9f, 0.2f, 0.2f, 1.0f);
+		if (tecla == 'F') {
+			pos.x = -8.0f;
+			color = Vector4(0.2f, 0.8f, 1.0f, 1.0f);
+		}
+		if (tecla == 'T') {
+			pos = Vector3(5.0f, 5.0f, 0.0f);
+			color = Vector4(0.9f, 0.3f, 0.9f, 1.0f);
+		}
+
+		float densidad = _sistema->getDensidad();
+		_sistema->agregar(SistemaSolidoRigido::crearCajaDinamica(_physics, _scene, PxTransform(pos), Vector3(1.0f), densidad, color, 8.0f));
 		break;
+	}
 
 	case '3':
-		if (!_activa) break;
 		delete _suelo;
-		_suelo = SistemaSolidoRigido::crearCajaEstatica(_physics, _scene, PxTransform(Vector3(0.0f, 0.0f, 0.0f)), Vector3(20.0f, 0.5f, 20.0f), Vector4(0.6f, 0.6f, 0.6f, 1.0f));
+		_suelo = SistemaSolidoRigido::crearCajaEstatica(_physics, _scene, PxTransform(Vector3(0.0f)), Vector3(20.0f, 0.5f, 20.0f), Vector4(0.6f, 0.6f, 0.6f, 1.0f));
 		break;
 
 	case '4':
-		if (!_activa) break;
-		_sistema->activarGeneracion(true);
+		_generando = !_generando;
+		_sistema->activarGeneracion(_generando);
 		break;
 
 	case '5':
-		if (!_activa) break;
-		_sistema->setDensidad(_sistema->getDensidad() * 1.5f);
-		break;
-
 	case '6':
-		if (!_activa) break;
-		_sistema->setDensidad(_sistema->getDensidad() / 1.5f);
+		_sistema->setDensidad(_sistema->getDensidad() * (tecla == '5' ? 1.5f : 1.0f / 1.5f));
+		std::cout << "Densidad = " << _sistema->getDensidad() << std::endl;
 		break;
 
+	// Actividad 2 - Par e inercia
 	case '7':
-		if (!_activa) break;
 		delete _bloqueado;
 		_bloqueado = SistemaSolidoRigido::crearCajaDinamica(_physics, _scene, PxTransform(Vector3(0.0f, 15.0f, 0.0f)), Vector3(3.0f, 0.3f, 1.0f), 1.0f, Vector4(0.2f, 0.9f, 0.2f, 1.0f));
-		// No lo añadimos al sistema (_sistema->agregar), asi que no queda registrado con ningun generador
-		// de fuerza: no recibira gravedad ni ninguna otra fuerza continua salvo lo que le apliquemos aqui.
 		_bloqueado->bloquearTraslacion();
 		break;
 
-	case '8':
-		if (!_activa || !_bloqueado) break;
-		_bloqueado->aplicarParPuro(Vector3(0.0f, 300.0f, 0.0f));
-		if (_bloqueadoInerciaManual) _bloqueadoInerciaManual->aplicarParPuro(Vector3(0.0f, 300.0f, 0.0f));
+	case 'R':
+		_eje = (_eje + 1) % 3;
+		std::cout << "Eje = " << "XYZ"[_eje] << std::endl;
 		break;
+
+	case '8':
+	{
+		Vector3 par(0.0f);
+		par[_eje] = 300.0f;
+		if (_bloqueado) _bloqueado->aplicarParPuro(par);
+		if (_bloqueadoInerciaManual) _bloqueadoInerciaManual->aplicarParPuro(par);
+		break;
+	}
 
 	case '9':
-		if (!_activa) break;
+	{
 		delete _bloqueadoInerciaManual;
-		{
-			// Si calcularInerciaCaja esta bien, este solido girara igual que aquel.
-			Vector3 mitades(3.0f, 0.3f, 1.0f);
-			float masa = 7.2f;
-			Vector3 inercia = SolidoRigido::calcularInerciaCaja(masa, mitades);
-			_bloqueadoInerciaManual = SistemaSolidoRigido::crearCajaDinamicaInerciaManual(_physics, _scene, PxTransform(Vector3(10.0f, 15.0f, 0.0f)), mitades, masa, inercia, Vector4(0.9f, 0.9f, 0.2f, 1.0f));
-		}
-		// Tampoco se añade al sistema: sin gravedad ni ninguna otra fuerza continua salvo el par de la tecla 8.
+		Vector3 mitades(3.0f, 0.3f, 1.0f);
+		float masa = 8.0f * mitades.x * mitades.y * mitades.z;
+		Vector3 inercia = SolidoRigido::calcularInerciaCaja(masa, mitades);
+		_bloqueadoInerciaManual = SistemaSolidoRigido::crearCajaDinamicaInerciaManual(_physics, _scene, PxTransform(Vector3(10.0f, 15.0f, 0.0f)), mitades, masa, inercia, Vector4(0.9f, 0.9f, 0.2f, 1.0f));
 		_bloqueadoInerciaManual->bloquearTraslacion();
 		break;
-
-	case '0':
-		if (!_activa) break;
-		delete _sistema;
-		delete _suelo;
-		delete _bloqueado;
-		delete _bloqueadoInerciaManual;
-		_sistema = new SistemaSolidoRigido(_physics, _scene);
-		_suelo = nullptr;
-		_bloqueado = nullptr;
-		_bloqueadoInerciaManual = nullptr;
-		break;
-
-	default:
-		break;
+	}
 	}
 }

@@ -14,11 +14,13 @@ public:
 
 protected:
 	bool _activa;
+	int _eje = 1;
+	bool _generando = false;
 	PxPhysics* _physics;
 	PxScene* _scene;
 
 	SistemaSolidoRigido* _sistema;
 	SolidoRigido* _suelo;
-	SolidoRigido* _bloqueado; // Actividad 3: solido con la traslacion bloqueada, inercia automatica de PhysX
-	SolidoRigido* _bloqueadoInerciaManual; // Actividad 3: igual que _bloqueado pero con inercia calculada a mano
+	SolidoRigido* _bloqueado; // Actividad 2: solido con la traslacion bloqueada, inercia automatica de PhysX
+	SolidoRigido* _bloqueadoInerciaManual; // Actividad 2: igual que _bloqueado pero con inercia calculada a mano
 };

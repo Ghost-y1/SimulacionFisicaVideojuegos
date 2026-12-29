@@ -52,6 +52,7 @@ void SistemaSolidoRigido::agregar(SolidoRigido* solido)
 	_solidos.push_back(solido);
 	if (_gravedadActiva) _registro.addRegistry(&_gravedad, solido);
 	if (_vientoActivo) _registro.addRegistry(&_viento, solido);
+	if (_torbellinoActivo) _registro.addRegistry(&_torbellino, solido);
 }
 
 void SistemaSolidoRigido::activarGeneracion(bool activa)
@@ -98,8 +99,9 @@ SolidoRigido* SistemaSolidoRigido::crearCajaDinamica(PxPhysics* physics, PxScene
 	PxRigidDynamic* actor = physics->createRigidDynamic(pose);
 	PxShape* forma = CreateShape(PxBoxGeometry(mitades));
 	actor->attachShape(*forma);
+	forma->release();
 	PxRigidBodyExt::updateMassAndInertia(*actor, densidad);
-	actor->setActorFlag(PxActorFlag::eDISABLE_GRAVITY, true); // Si queremos usar la nuestra desactivar
+	actor->setActorFlag(PxActorFlag::eDISABLE_GRAVITY, true);
 	scene->addActor(*actor);
 
 	// Generamos un renderizado visual del SR dentro de nuestro espacio de renderizado.
@@ -113,6 +115,7 @@ SolidoRigido* SistemaSolidoRigido::crearCajaEstatica(PxPhysics* physics, PxScene
 	PxRigidStatic* actor = physics->createRigidStatic(pose);
 	PxShape* forma = CreateShape(PxBoxGeometry(mitades));
 	actor->attachShape(*forma);
+	forma->release();
 	scene->addActor(*actor);
 
 	// Genero un renderizado visual del SR dentro de nuestro espacio de renderizado.
@@ -125,6 +128,7 @@ SolidoRigido* SistemaSolidoRigido::crearCajaDinamicaInerciaManual(PxPhysics* phy
 	PxRigidDynamic* actor = physics->createRigidDynamic(pose);
 	PxShape* forma = CreateShape(PxBoxGeometry(mitades));
 	actor->attachShape(*forma);
+	forma->release();
 	actor->setMass(masa);
 	actor->setMassSpaceInertiaTensor(inercia);
 	actor->setActorFlag(PxActorFlag::eDISABLE_GRAVITY, true);

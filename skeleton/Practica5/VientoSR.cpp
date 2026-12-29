@@ -7,5 +7,10 @@ VientoSR::VientoSR(Vector3 vel)
 
 void VientoSR::updateForce(SolidoRigido* solido)
 {
-	// TODO Actividad 1/2.
+	PxRigidDynamic* d = solido->comprobarDinamico();
+	if (!d) return;
+
+	// El viento empuja segun la velocidad relativa
+	Vector3 relativa = _vel - d->getLinearVelocity();
+	d->addForce(relativa * 4.0f);
 }

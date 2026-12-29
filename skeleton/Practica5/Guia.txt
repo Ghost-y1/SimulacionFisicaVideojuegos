@@ -1,0 +1,70 @@
+PRÁCTICA 5 · SÓLIDOS RÍGIDOS
+
+Abre game.sln en Visual Studio con la configuración x64 que usabas.
+Mantén skeleton junto a la carpeta common del curso y conserva tu configuración de PhysX 3.4.
+Si prefieres actualizar solo el código, copia Practica5, main.cpp y SceneManager.cpp
+en tu proyecto. El archivo de proyecto que enviaste ya incluía las clases de P5.
+
+Cómo cambiar de escena
+
+Y abre sólidos, C abre cuaterniones y U abre la bisagra.
+V vuelve a la escena vacía. Desde ahí, 0 a 4 abren las prácticas anteriores.
+Repetir la tecla del apartado activo también lo cierra. Al salir se limpia la escena.
+En P3, v minúscula controla el viento. En P4, U selecciona agua. Desde P4 pulsa V y
+luego U para ver la bisagra. WASD se mantiene para la cámara.
+
+Actividad 1. Sólidos y fuerzas
+
+Pulsa Y y 2. La caja queda suspendida porque la gravedad automática está desactivada.
+Pulsa 0 para limpiar. Prueba 1, 3 y 2, en ese orden. La nueva caja cae y rebota
+en el suelo. El suelo es estático y la caja es dinámica.
+
+1 activa la gravedad para las cajas nuevas. Se mantiene hasta reiniciar con 0.
+2 crea una caja roja sin viento ni torbellino.
+F crea una caja celeste con viento hacia X positivo.
+T crea una caja morada que gira alrededor de Y y recibe empuje hacia arriba.
+4 enciende o apaga el emisor. Cada nueva caja usa la última opción entre 2, F y T.
+5 multiplica la densidad por 1,5 y 6 la divide por 1,5. Solo afecta a las cajas nuevas.
+
+Con el mismo volumen, más densidad significa más masa. La gravedad aplica F = m·g,
+así que la aceleración sigue siendo g. Prueba F, sube la densidad y pulsa F otra vez
+cuando se haya apartado la primera caja. A igual velocidad relativa, el viento aplica
+la misma fuerza y la caja más pesada acelera menos.
+
+Actividad 2. Par e inercia
+
+En Y pulsa 0, 7, 9 y 8. La verde usa la inercia de PhysX y la amarilla la calculada
+a mano. Las dos tienen la traslación bloqueada. El par se aplica durante un paso.
+R cambia el eje de Y a Z, después a X y de vuelta a Y. Para comparar desde reposo,
+vuelve a crear ambas cajas con 7 y 9 antes de pulsar 8.
+
+Las semimedidas (3, 0.3, 1) dan lados (6, 0.6, 2). Con densidad 1 la masa es 7.2.
+Ix = m·(y² + z²)/12 = 2.616
+Iy = m·(x² + z²)/12 = 24
+Iz = m·(x² + y²)/12 = 21.816
+
+Con el mismo par, X gira más rápido porque la masa queda más cerca de ese eje.
+Le siguen Z e Y. Con (1, 1, 1) los tres ejes tendrían la misma aceleración angular,
+algo que no corresponde a esta caja alargada. Con la fórmula correcta ambas giran igual.
+
+Actividad 3. Cuaterniones
+
+Pulsa C y después un número del 1 al 9. El gris indica la orientación inicial.
+Verde indica acierto. En caso de error se verían rojo y la referencia azul.
+0 borra los marcadores. Las componentes se dan en el orden de PhysX (x, y, z, w).
+
+1. Las matrices giran 30° en X, 60° en Y y 180° en Z. PxMat33 recibe las columnas.
+2. Euler Z-X-Z con (0°, 30°, 0°).
+3. El eje es (1, 0, 0) y el ángulo es 30°.
+4. El cuaternión es (sen 15°, 0, 0, cos 15°).
+5. Euler Z-Y-Z con (-90°, 30°, 90°).
+6. La matriz conserva Z y gira 45°. Sale (0, 0, 0.382683, 0.923880).
+7. En ejes fijos se aplica primero Y y luego X. La matriz es Rx(50°) · Ry(25°).
+8. Con cuaterniones se obtiene el mismo giro mediante qx · qy.
+9. Al normalizar (0, 0.22, 0, 0.98) y girar (10, 20, 30) se obtiene
+   (21.8636, 20, 22.8469). El origen sigue en (0, 0, 0) porque coincide con el
+   centro de giro. La flecha muestra que la orientación sí cambia. Si quisiéramos
+   desplazar el origen, podríamos girar alrededor de otro punto B fuera del eje
+   mediante P' = B + q.rotate(P - B), usando q normalizado.
+
+Ejemplo adicional. Pulsa U para ver el brazo unido al techo mediante una bisagra.

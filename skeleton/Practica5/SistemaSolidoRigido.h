@@ -17,20 +17,15 @@ public:
 	// Genera (si toca), aplica fuerzas y limpia los solidos muertos. Llamadlo cada frame antes de gScene->simulate().
 	void update(float t);
 
-	// Añade un solido creado fuera del sistema (p.ej. con una tecla) para que el sistema lo gestione:
-	// lo registra con la gravedad y/o el viento SOLO si estan activos para el sistema (por defecto,
-	// ninguno lo esta: un solido nuevo usa la gravedad automatica de PhysX hasta que activeis la manual).
+	// Cada caja conserva las fuerzas que tenia al crearla
 	void agregar(SolidoRigido* solido);
 
 	void activarGeneracion(bool activa);
 	void setDensidad(float densidad);
 	inline float getDensidad() const { return _densidad; }
 
-	// La gravedad se trata como cualquier otro generador de fuerza: activarla aqui solo la registra
-	// para los solidos nuevos que se añadan al sistema; sois vosotros quienes debeis aseguraros de no
-	// tener a la vez la gravedad automatica de PhysX (PxActorFlag::eDISABLE_GRAVITY) y esta activas,
-	// o el solido caera con el doble de aceleracion.
 	void activarGravedad(bool activa);
+	void activarTorbellino(bool activa) { _torbellinoActivo = activa; }
 	void activarViento(bool activa, Vector3 vel = Vector3(20.0f, 0.0f, 0.0f));
 
 	inline const std::vector<SolidoRigido*>& getSolidos() const { return _solidos; }
@@ -62,6 +57,7 @@ protected:
 
 	bool _gravedadActiva;
 	bool _vientoActivo;
+	bool _torbellinoActivo = false;
 
 	Vector3 _origen;
 	Vector3 _velocidadMedia;

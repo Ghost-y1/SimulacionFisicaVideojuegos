@@ -21,7 +21,7 @@ public:
 	void cleanup();
 	void keyPress(unsigned char key);
 
-	// TODO: completa cada ejercicio (ver el enunciado de la Practica 5). Devuelve el cuaternion que da la solucion.
+	// Actividad 3 - Cuaterniones
 	static PxQuat ejercicio1a();
 	static PxQuat ejercicio1b();
 	static PxQuat ejercicio1c();

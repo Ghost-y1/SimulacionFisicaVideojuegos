@@ -1,5 +1,6 @@
 #include <ctype.h>
 #include "EscenaJoints.h"
+#include "GravedadSR.h"
 
 EscenaJoints::EscenaJoints()
 {
@@ -23,8 +24,9 @@ void EscenaJoints::init(PxPhysics* physics, PxScene* scene)
 
 void EscenaJoints::update(float t)
 {
-	// La bisagra y la gravedad ya las gestiona PhysX solo cada gScene->simulate(): no hace falta
-	// aplicar ninguna fuerza a mano aqui.
+	if (!_brazo) return;
+	GravedadSR gravedad;
+	gravedad.updateForce(_brazo);
 	PX_UNUSED(t);
 }
 
@@ -51,6 +53,7 @@ void EscenaJoints::crear()
 	PxShape* formaTecho = CreateShape(PxBoxGeometry(0.5f, 0.5f, 0.5f));
 	PxRigidStatic* actorTecho = _physics->createRigidStatic(poseTecho);
 	actorTecho->attachShape(*formaTecho);
+	formaTecho->release();
 	_scene->addActor(*actorTecho);
 	_techo = new SolidoRigido(actorTecho, new RenderItem(formaTecho, actorTecho, Vector4(0.6f, 0.6f, 0.6f, 1.0f)), "techo");
 
@@ -60,7 +63,9 @@ void EscenaJoints::crear()
 	PxShape* formaBrazo = CreateShape(PxBoxGeometry(mitadesBrazo));
 	PxRigidDynamic* actorBrazo = _physics->createRigidDynamic(poseBrazo);
 	actorBrazo->attachShape(*formaBrazo);
+	formaBrazo->release();
 	PxRigidBodyExt::updateMassAndInertia(*actorBrazo, 1.0f);
+	actorBrazo->setActorFlag(PxActorFlag::eDISABLE_GRAVITY, true);
 	_scene->addActor(*actorBrazo);
 	_brazo = new SolidoRigido(actorBrazo, new RenderItem(formaBrazo, actorBrazo, Vector4(0.9f, 0.6f, 0.1f, 1.0f)), "brazo");
 

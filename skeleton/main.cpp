@@ -30,6 +30,7 @@
 
 #include "Practica5/EscenaSolidosRigidos.h"
 #include "Practica5/EjerciciosCuaterniones.h"
+#include "Practica5/EscenaJoints.h"
 
 #include <foundation/PxSimpleTypes.h>
 #include <PxPhysicsVersion.h> // <- Macros for PhysX version checking
@@ -63,6 +64,7 @@ const double gFixedTimestep = 1.0 / 60.0;
 
 EscenaSolidosRigidos gEscenaP5;
 EjerciciosCuaterniones gEjerciciosP5;
+EscenaJoints gJointsP5;
 
 void initPhysics(bool interactive)
 {
@@ -108,6 +110,7 @@ void initPhysics(bool interactive)
 	gScene = gPhysics->createScene(sceneDesc);
 
 	gEscenaP5.init(gPhysics, gScene);
+	gJointsP5.init(gPhysics, gScene);
 	gEjerciciosP5.init(gPhysics, gScene);
 
 	// Registrar las prácticas/escenas del curso
@@ -140,6 +143,7 @@ void stepPhysics(bool interactive, double t)
 	while (gPhysicsTimeAccumulator >= gFixedTimestep)
 	{
 		gEscenaP5.update(static_cast<float>(gFixedTimestep));
+		gJointsP5.update(static_cast<float>(gFixedTimestep));
 
 		// simulate() arranca la simulación de forma asíncrona en el hilo de físicas
 		gScene->simulate(static_cast<PxReal>(gFixedTimestep));
@@ -160,6 +164,7 @@ void cleanupPhysics(bool interactive)
 	PX_UNUSED(interactive);
 	 
 	gEscenaP5.cleanup();
+	gJointsP5.cleanup();
 	gEjerciciosP5.cleanup();
 
 	// Clean scene and dispatcher first to avoid memory leaks
@@ -205,10 +210,41 @@ void cleanupPhysics(bool interactive)
 // Function called when a key is pressed
 void keyPress(unsigned char key, const PxTransform& camera)
 {
-	PX_UNUSED(camera);
+	static int modo = 0;
+	int tecla = toupper(key);
+	Scene* actual = SceneManager::instance().getCurrentScene();
 
-	gEscenaP5.keyPress(key);
-	gEjerciciosP5.keyPress(key);
+	// Conservamos el viento de P3 y el agua de P4
+	if (!modo && actual && ((key == 'v' && actual->getName() == "Escena3") ||
+		(tecla == 'U' && actual->getName() == "Escena4"))) {
+		SceneManager::instance().keyPress(key, camera);
+		return;
+	}
+
+	// Solo puede estar activo un apartado de P5
+	if (tecla == 'Y' || tecla == 'C' || tecla == 'U' || tecla == 'V') {
+		if (modo == 'Y') gEscenaP5.keyPress('Y');
+		if (modo == 'C') gEjerciciosP5.keyPress('C');
+		if (modo == 'U') gJointsP5.keyPress('U');
+
+		SceneManager::instance().changeScene("EscenaVacia");
+		modo = (tecla == modo || tecla == 'V') ? 0 : tecla;
+		if (modo == 'Y') gEscenaP5.keyPress('Y');
+		if (modo == 'C') gEjerciciosP5.keyPress('C');
+		if (modo == 'U') gJointsP5.keyPress('U');
+		return;
+	}
+
+	// Consumimos la tecla antes de llegar al resto de escenas
+	if (modo == 'Y') {
+		gEscenaP5.keyPress(key);
+		return;
+	}
+	if (modo == 'C') {
+		gEjerciciosP5.keyPress(key);
+		return;
+	}
+	if (modo == 'U') return;
 
 	SceneManager::instance().keyPress(key, camera);
 }
